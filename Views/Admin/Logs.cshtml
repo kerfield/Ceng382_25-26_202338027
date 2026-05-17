@@ -1,0 +1,82 @@
+﻿@model IEnumerable<CareBite.Models.SystemLog>
+
+@{
+    ViewData["Title"] = "System Logs";
+
+    string searchTerm = ViewBag.SearchTerm as string ?? "";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="container mt-4">
+    <h2>System Logs</h2>
+
+    <form asp-action="Logs" method="get" class="row mb-3">
+        <div class="col-md-10">
+            <input type="text"
+                   name="searchTerm"
+                   value="@searchTerm"
+                   class="form-control"
+                   placeholder="Search by user, role, action, description, or IP address..." />
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No logs found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>User</th>
+                    <th>Role</th>
+                    <th>Action</th>
+                    <th>Description</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var log in Model)
+                {
+                    <tr>
+                        <td>@log.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td>@log.UserEmail</td>
+                        <td>@log.UserRole</td>
+                        <td>@log.Action</td>
+                        <td>@log.Description</td>
+                        <td>@log.IpAddress</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (totalPages > 1)
+    {
+        <nav>
+            <ul class="pagination">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="Logs"
+                           asp-route-page="@i"
+                           asp-route-searchTerm="@searchTerm">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>

@@ -1,0 +1,121 @@
+﻿@model CareBite.Models.MenuItem
+
+@{
+    ViewData["Title"] = "Manage Customizations";
+}
+
+<div class="container mt-4">
+    <h2>Manage Customizations</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>@Model.Name</h4>
+            <p>@Model.Description</p>
+            <strong>Base Price:</strong> @Model.Price.ToString("0.00") TL
+        </div>
+    </div>
+
+    <h4>Add New Customization Group</h4>
+
+    <form asp-action="AddGroup" method="post" class="mb-4">
+        <input type="hidden" name="menuItemId" value="@Model.Id" />
+
+        <div class="mb-3">
+            <label class="form-label">Group Name</label>
+            <input type="text" name="groupName" class="form-control" placeholder="Example: Sauces, Extras, Remove Ingredients" required />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Add Group</button>
+        <a asp-controller="MenuItems" asp-action="Index" class="btn btn-secondary">Back to Menu Items</a>
+    </form>
+
+    <hr />
+
+    @if (!Model.CustomizationGroups.Any())
+    {
+        <div class="alert alert-info">
+            No customization groups have been added for this menu item yet.
+        </div>
+    }
+    else
+    {
+        foreach (var group in Model.CustomizationGroups)
+        {
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <strong>@group.Name</strong>
+
+                    <form asp-action="DeleteGroup" method="post" onsubmit="return confirm('Delete this group and all options?');">
+                        <input type="hidden" name="groupId" value="@group.Id" />
+                        <button type="submit" class="btn btn-sm btn-danger">Delete Group</button>
+                    </form>
+                </div>
+
+                <div class="card-body">
+                    <h5>Options</h5>
+
+                    @if (!group.CustomizationOptions.Any())
+                    {
+                        <p>No options added yet.</p>
+                    }
+                    else
+                    {
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Option Name</th>
+                                    <th>Extra Price</th>
+                                    <th>Removable</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var option in group.CustomizationOptions)
+                                {
+                                    <tr>
+                                        <td>@option.Name</td>
+                                        <td>@option.ExtraPrice.ToString("0.00") TL</td>
+                                        <td>@(option.IsRemovable ? "Yes" : "No")</td>
+                                        <td>
+                                            <form asp-action="DeleteOption" method="post" onsubmit="return confirm('Delete this option?');">
+                                                <input type="hidden" name="optionId" value="@option.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+
+                    <h6>Add Option</h6>
+
+                    <form asp-action="AddOption" method="post">
+                        <input type="hidden" name="groupId" value="@group.Id" />
+
+                        <div class="row">
+                            <div class="col-md-4 mb-2">
+                                <input type="text" name="optionName" class="form-control" placeholder="Option name" required />
+                            </div>
+
+                            <div class="col-md-3 mb-2">
+                                <input type="number" name="extraPrice" class="form-control" placeholder="Extra price" step="0.01" value="0" required />
+                            </div>
+
+                            <div class="col-md-3 mb-2">
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" name="isRemovable" value="true" class="form-check-input" />
+                                    <label class="form-check-label">Is removable?</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-2 mb-2">
+                                <button type="submit" class="btn btn-success">Add Option</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        }
+    }
+</div>

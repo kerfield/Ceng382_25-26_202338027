@@ -1,0 +1,161 @@
+﻿@model CareBite.Models.MenuLocationViewModel
+
+@{
+    ViewData["Title"] = "Available Menus";
+
+    var averageRatings = ViewBag.AverageRatings as Dictionary<int, double> ?? new Dictionary<int, double>();
+    var ratingCounts = ViewBag.RatingCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var caretakerAverageRatings = ViewBag.CaretakerAverageRatings as Dictionary<string, double> ?? new Dictionary<string, double>();
+var caretakerRatingCounts = ViewBag.CaretakerRatingCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+}
+
+<div class="container mt-4">
+    <h2>Available Menus</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5>Location-Based Filtering</h5>
+
+            <form asp-action="Index" method="get" class="row g-2">
+                <div class="col-md-3">
+                    <label class="form-label">Your Latitude</label>
+                    <input type="number" step="any" name="userLatitude" id="userLatitude" value="@Model.UserLatitude" class="form-control" placeholder="39.9208" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Your Longitude</label>
+                    <input type="number" step="any" name="userLongitude" id="userLongitude" value="@Model.UserLongitude" class="form-control" placeholder="32.8541" />
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Max Distance KM</label>
+                    <input type="number" step="any" name="maxDistanceKm" value="@Model.MaxDistanceKm" class="form-control" placeholder="10" />
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="button" onclick="getCurrentLocation()" class="btn btn-secondary me-2">
+                        Use My Location
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!Model.MenuItems.Any())
+    {
+        <div class="alert alert-info">
+            No menu items are available for the selected location filter.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var wrapper in Model.MenuItems)
+            {
+                var item = wrapper.MenuItem;
+                var hasRating = averageRatings.ContainsKey(item.Id);
+                var average = hasRating ? averageRatings[item.Id] : 0;
+                var count = ratingCounts.ContainsKey(item.Id) ? ratingCounts[item.Id] : 0;
+                var hasCaretakerRating = !string.IsNullOrEmpty(item.CaretakerId) && caretakerAverageRatings.ContainsKey(item.CaretakerId);
+var caretakerAverage = hasCaretakerRating ? caretakerAverageRatings[item.CaretakerId!] : 0;
+var caretakerCount = !string.IsNullOrEmpty(item.CaretakerId) && caretakerRatingCounts.ContainsKey(item.CaretakerId) ? caretakerRatingCounts[item.CaretakerId!] : 0;
+
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(item.ImagePath))
+                        {
+                            <img src="@item.ImagePath" class="card-img-top" style="height:220px;object-fit:cover;" />
+                        }
+
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Name</h5>
+                            <p class="card-text">@item.Description</p>
+
+                            <p>
+                                <strong>Price:</strong> @item.Price.ToString("0.00") TL
+                            </p>
+
+                            <p>
+                                <strong>Rating:</strong>
+                                @if (hasRating)
+                                {
+                                    <span>@average.ToString("0.0") / 5 (@count review)</span>
+                                }
+                                else
+                                {
+                                    <span>No ratings yet</span>
+                                }
+                            </p>
+
+                            <p>
+                                <strong>Location:</strong>
+                                @(string.IsNullOrEmpty(item.LocationName) ? "Not specified" : item.LocationName)
+                            </p>
+
+                            <p>
+                                <strong>Distance:</strong>
+                                @if (wrapper.DistanceKm.HasValue)
+                                {
+                                    <span>@wrapper.DistanceKm.Value.ToString("0.00") km</span>
+                                }
+                                else
+                                {
+                                    <span>Enter your location</span>
+                                }
+                            </p>
+
+                            @if (item.Latitude.HasValue && item.Longitude.HasValue)
+                            {
+                                <p>
+                                    <a href="https://www.google.com/maps?q=@item.Latitude,@item.Longitude" target="_blank">
+                                        Open in Google Maps
+                                    </a>
+                                </p>
+                            }
+
+                            <p>
+                                <strong>Caretaker:</strong>
+                                @(item.Caretaker != null ? item.Caretaker.Email : "Unknown")
+                            </p>
+                            <p>
+    <strong>Caretaker Rating:</strong>
+    @if (hasCaretakerRating)
+    {
+        <span>@caretakerAverage.ToString("0.0") / 5 (@caretakerCount review)</span>
+    }
+    else
+    {
+        <span>No caretaker ratings yet</span>
+    }
+</p>
+
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-primary">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<script>
+    function getCurrentLocation() {
+        if (!navigator.geolocation) {
+            alert("Geolocation is not supported by this browser.");
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(function (position) {
+            document.getElementById("userLatitude").value = position.coords.latitude;
+            document.getElementById("userLongitude").value = position.coords.longitude;
+        }, function () {
+            alert("Location permission was denied or unavailable.");
+        });
+    }
+</script>

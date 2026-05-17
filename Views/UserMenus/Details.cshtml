@@ -1,0 +1,113 @@
+﻿@model CareBite.Models.MenuItem
+
+@{
+    ViewData["Title"] = "Menu Details";
+
+    double? averageRating = ViewBag.AverageRating as double?;
+    int ratingCount = ViewBag.RatingCount ?? 0;
+    double? caretakerAverageRating = ViewBag.CaretakerAverageRating as double?;
+int caretakerRatingCount = ViewBag.CaretakerRatingCount ?? 0;
+}
+
+<div class="container mt-4">
+    <h2>@Model.Name</h2>
+
+    @if (!string.IsNullOrEmpty(Model.ImagePath))
+    {
+        <img src="@Model.ImagePath" style="width:350px;height:250px;object-fit:cover;" class="mb-3" />
+    }
+
+    <p>@Model.Description</p>
+
+    <p>
+        <strong>Base Price:</strong> @Model.Price.ToString("0.00") TL
+    </p>
+
+    <p>
+        <strong>Rating:</strong>
+        @if (averageRating.HasValue)
+        {
+            <span>@averageRating.Value.ToString("0.0") / 5 (@ratingCount review)</span>
+        }
+        else
+        {
+            <span>No ratings yet</span>
+        }
+    </p>
+
+    <p>
+        <strong>Caretaker:</strong>
+        @(Model.Caretaker != null ? Model.Caretaker.Email : "Unknown")
+    </p>
+    <p>
+    <strong>Caretaker Rating:</strong>
+    @if (caretakerAverageRating.HasValue)
+    {
+        <span>@caretakerAverageRating.Value.ToString("0.0") / 5 (@caretakerRatingCount review)</span>
+    }
+    else
+    {
+        <span>No caretaker ratings yet</span>
+    }
+</p>
+
+    <hr />
+
+    <form asp-controller="Cart" asp-action="AddToCart" method="post">
+        <input type="hidden" name="menuItemId" value="@Model.Id" />
+
+        <h4>Customization Options</h4>
+
+        @if (!Model.CustomizationGroups.Any())
+        {
+            <div class="alert alert-info">
+                No customization options are available for this menu item.
+            </div>
+        }
+        else
+        {
+            @foreach (var group in Model.CustomizationGroups)
+            {
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <strong>@group.Name</strong>
+                    </div>
+
+                    <div class="card-body">
+                        @foreach (var option in group.CustomizationOptions)
+                        {
+                            <div class="form-check mb-2">
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       name="selectedOptionIds"
+                                       value="@option.Id"
+                                       id="option_@option.Id" />
+
+                                <label class="form-check-label" for="option_@option.Id">
+                                    @option.Name
+                                    @if (option.ExtraPrice > 0)
+                                    {
+                                        <span> + @option.ExtraPrice.ToString("0.00") TL</span>
+                                    }
+
+                                    @if (option.IsRemovable)
+                                    {
+                                        <span class="text-muted"> - Removable</span>
+                                    }
+                                </label>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="mb-3">
+            <label class="form-label">Quantity</label>
+            <input type="number" name="quantity" value="1" min="1" class="form-control" style="width:120px;" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Add to Cart</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to Menus</a>
+    </form>
+</div>

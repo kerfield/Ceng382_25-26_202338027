@@ -1,0 +1,69 @@
+﻿@model CareBite.Models.Order
+
+@{
+    ViewData["Title"] = "Order Completed";
+}
+
+<div class="container mt-4">
+    <div class="alert alert-success">
+        <h4>Payment Successful!</h4>
+        <p>Your order has been created successfully.</p>
+    </div>
+
+    <h2>Order Details</h2>
+
+    <p><strong>Order Number:</strong> #@Model.Id</p>
+    <p><strong>Status:</strong> @Model.Status</p>
+    <p><strong>Payment Status:</strong> @Model.PaymentStatus</p>
+    <p><strong>Payment Card:</strong> **** **** **** @Model.PaymentLastFourDigits</p>
+    <p><strong>Order Date:</strong> @Model.CreatedAt.ToString("dd.MM.yyyy HH:mm")</p>
+
+    <table class="table table-bordered table-striped mt-3">
+        <thead>
+            <tr>
+                <th>Menu Item</th>
+                <th>Selected Options</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model.OrderItems)
+            {
+                <tr>
+                    <td>@item.MenuItemName</td>
+
+                    <td>
+                        @if (!item.SelectedOptions.Any())
+                        {
+                            <span>No customization selected</span>
+                        }
+                        else
+                        {
+                            <ul>
+                                @foreach (var option in item.SelectedOptions)
+                                {
+                                    <li>
+                                        @option.OptionName
+                                        @if (option.ExtraPrice > 0)
+                                        {
+                                            <span>+ @option.ExtraPrice.ToString("0.00") TL</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </td>
+
+                    <td>@item.Quantity</td>
+                    <td>@item.TotalPrice.ToString("0.00") TL</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end">Grand Total: @Model.TotalPrice.ToString("0.00") TL</h4>
+
+    <a asp-controller="UserMenus" asp-action="Index" class="btn btn-primary">Back to Menus</a>
+</div>

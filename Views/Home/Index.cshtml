@@ -1,0 +1,111 @@
+﻿@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-5">
+    <div class="p-5 mb-4 rounded-3 border">
+        <div class="container-fluid py-4">
+            <h1 class="display-5 fw-bold">Welcome to CareBite</h1>
+
+            <p class="col-md-8 fs-5">
+                CareBite is a web-based menu ordering platform where caretakers can publish customizable meals
+                and users can browse, personalize, order, rate, and download order documents easily.
+            </p>
+
+            <div class="mt-4">
+                @if (User.IsInRole("Caretaker"))
+                {
+                    <a asp-controller="MenuItems" asp-action="Index" class="btn btn-primary btn-lg me-2">
+                        Manage My Menu Items
+                    </a>
+                }
+                else if (User.IsInRole("User"))
+                {
+                    <a asp-controller="UserMenus" asp-action="Index" class="btn btn-primary btn-lg me-2">
+                        Browse Menus
+                    </a>
+
+                    <a asp-controller="Orders" asp-action="Index" class="btn btn-outline-light btn-lg">
+                        My Orders
+                    </a>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Admin" asp-action="Logs" class="btn btn-primary btn-lg me-2">
+                        System Logs
+                    </a>
+
+                    <a asp-controller="Admin" asp-action="EmailLogs" class="btn btn-outline-light btn-lg">
+                        Email Logs
+                    </a>
+                }
+                else if (User.Identity != null && User.Identity.IsAuthenticated)
+{
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-warning btn-lg me-2">
+        Go to Dashboard
+    </a>
+
+    <span class="text-warning">
+        Your account is logged in, but no role was detected.
+    </span>
+}
+else
+{
+    <a asp-controller="Account" asp-action="Register" class="btn btn-primary btn-lg me-2">
+        Register
+    </a>
+
+   <a asp-controller="Account" asp-action="Login" class="btn btn-outline-light btn-lg">
+    Login
+</a>
+}
+            </div>
+        </div>
+    </div>
+
+    <div class="row text-center">
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">For Every Role</h5>
+                    <p class="card-text">
+                        Admins, caretakers, and users have their own secure pages and permissions.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Customizable Menus</h5>
+                    <p class="card-text">
+                        Caretakers can create meals with images, prices, descriptions, and custom options.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Easy Ordering</h5>
+                    <p class="card-text">
+                        Users can choose options, add items to cart, and complete a simulated payment.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="card-title">Feedback & Documents</h5>
+                    <p class="card-text">
+                        Completed orders support ratings, receipt PDFs, agreement PDFs, and system logs.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

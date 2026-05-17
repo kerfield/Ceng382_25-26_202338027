@@ -1,0 +1,103 @@
+﻿@model CareBite.Models.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Payment";
+}
+
+<div class="container mt-4">
+    <h2>Payment Simulation</h2>
+
+    <div class="alert alert-info">
+        This is a simulated payment page. No real payment will be processed.
+    </div>
+
+    <h4>Order Summary</h4>
+
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr>
+                <th>Menu Item</th>
+                <th>Selected Options</th>
+                <th>Quantity</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model.Cart.Items)
+            {
+                <tr>
+                    <td>@item.MenuItemName</td>
+
+                    <td>
+                        @if (!item.SelectedOptions.Any())
+                        {
+                            <span>No customization selected</span>
+                        }
+                        else
+                        {
+                            <ul>
+                                @foreach (var option in item.SelectedOptions)
+                                {
+                                    <li>
+                                        @option.Name
+                                        @if (option.ExtraPrice > 0)
+                                        {
+                                            <span>+ @option.ExtraPrice.ToString("0.00") TL</span>
+                                        }
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </td>
+
+                    <td>@item.Quantity</td>
+                    <td>@item.ItemTotal.ToString("0.00") TL</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <h4 class="text-end">Grand Total: @Model.Cart.GrandTotal.ToString("0.00") TL</h4>
+
+    <hr />
+
+    <h4>Card Information</h4>
+
+    <form asp-action="Checkout" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="CardHolderName" class="form-label"></label>
+            <input asp-for="CardHolderName" class="form-control" placeholder="Example: Uğur Kerem Kılıç" />
+            <span asp-validation-for="CardHolderName" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="CardNumber" class="form-label"></label>
+            <input asp-for="CardNumber" class="form-control" placeholder="Example: 4242 4242 4242 4242" maxlength="19" inputmode="numeric" />
+            <span asp-validation-for="CardNumber" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="ExpirationDate" class="form-label"></label>
+            <input asp-for="ExpirationDate" class="form-control" placeholder="MM/YY" maxlength="5" />
+            <span asp-validation-for="ExpirationDate" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Cvv" class="form-label"></label>
+            <input asp-for="Cvv" class="form-control" placeholder="123" maxlength="4" inputmode="numeric" />
+            <span asp-validation-for="Cvv" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Pay Now</button>
+        <a asp-controller="Cart" asp-action="Index" class="btn btn-secondary">Back to Cart</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

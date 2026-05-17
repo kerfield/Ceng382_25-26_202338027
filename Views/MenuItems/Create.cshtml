@@ -1,0 +1,60 @@
+﻿@model CareBite.Models.MenuItem
+
+@{
+    ViewData["Title"] = "Create Menu Item";
+}
+
+<div class="container mt-4">
+    <h2>Create Menu Item</h2>
+
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label"></label>
+            <input asp-for="Name" class="form-control" />
+            <span asp-validation-for="Name" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Description" class="form-label"></label>
+            <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Price" class="form-label"></label>
+            <input asp-for="Price" class="form-control" />
+            <span asp-validation-for="Price" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+    <label asp-for="LocationName" class="form-label">Location Name</label>
+    <input asp-for="LocationName" class="form-control" placeholder="Example: Çankaya, Ankara" />
+</div>
+
+<div class="mb-3">
+    <label asp-for="Latitude" class="form-label">Latitude</label>
+    <input asp-for="Latitude" class="form-control" placeholder="Example: 39.9208" />
+</div>
+
+<div class="mb-3">
+    <label asp-for="Longitude" class="form-label">Longitude</label>
+    <input asp-for="Longitude" class="form-control" placeholder="Example: 32.8541" />
+</div>
+
+        <div class="mb-3">
+            <label class="form-label">Menu Image</label>
+            <input type="file" name="imageFile" class="form-control" accept="image/*" />
+        </div>
+
+        <button type="submit" class="btn btn-success">Create</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to List</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

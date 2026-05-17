@@ -1,0 +1,91 @@
+﻿@model IEnumerable<CareBite.Models.EmailLog>
+
+@{
+    ViewData["Title"] = "Email Logs";
+
+    string searchTerm = ViewBag.SearchTerm as string ?? "";
+    int currentPage = ViewBag.CurrentPage ?? 1;
+    int totalPages = ViewBag.TotalPages ?? 1;
+}
+
+<div class="container mt-4">
+    <h2>Email Logs</h2>
+
+    <form asp-action="EmailLogs" method="get" class="row mb-3">
+        <div class="col-md-10">
+            <input type="text"
+                   name="searchTerm"
+                   value="@searchTerm"
+                   class="form-control"
+                   placeholder="Search by recipient, type, subject, or body..." />
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Filter</button>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            No email records found.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Recipient</th>
+                    <th>Type</th>
+                    <th>Subject</th>
+                    <th>Body</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var email in Model)
+                {
+                    <tr>
+                        <td>@email.CreatedAt.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                        <td>@email.RecipientEmail</td>
+                        <td>@email.EmailType</td>
+                        <td>@email.Subject</td>
+                        <td>@email.Body</td>
+                        <td>
+                            @if (email.IsSent)
+                            {
+                                <span class="badge bg-success">Sent</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-danger">Failed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+
+    @if (totalPages > 1)
+    {
+        <nav>
+            <ul class="pagination">
+                @for (int i = 1; i <= totalPages; i++)
+                {
+                    <li class="page-item @(i == currentPage ? "active" : "")">
+                        <a class="page-link"
+                           asp-action="EmailLogs"
+                           asp-route-page="@i"
+                           asp-route-searchTerm="@searchTerm">
+                            @i
+                        </a>
+                    </li>
+                }
+            </ul>
+        </nav>
+    }
+</div>

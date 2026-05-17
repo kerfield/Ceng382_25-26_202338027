@@ -1,0 +1,51 @@
+﻿@model CareBite.Models.RatingViewModel
+
+@{
+    ViewData["Title"] = "Rate Menu Item";
+}
+
+<div class="container mt-4">
+    <h2>Rate Menu Item</h2>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <h4>@Model.MenuItemName</h4>
+            <p>Order Number: #@Model.OrderId</p>
+        </div>
+    </div>
+
+    <form asp-action="Rate" method="post">
+        <input type="hidden" asp-for="OrderItemId" />
+        <input type="hidden" asp-for="OrderId" />
+        <input type="hidden" asp-for="MenuItemName" />
+
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Score" class="form-label">Score</label>
+            <select asp-for="Score" class="form-control">
+                <option value="5">5 - Excellent</option>
+                <option value="4">4 - Good</option>
+                <option value="3">3 - Average</option>
+                <option value="2">2 - Poor</option>
+                <option value="1">1 - Very Poor</option>
+            </select>
+            <span asp-validation-for="Score" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Comment" class="form-label">Comment</label>
+            <textarea asp-for="Comment" class="form-control" rows="4" placeholder="Write your comment here..."></textarea>
+            <span asp-validation-for="Comment" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-success">Submit Rating</button>
+        <a asp-action="Index" class="btn btn-secondary">Back to Orders</a>
+    </form>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

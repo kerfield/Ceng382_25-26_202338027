@@ -1,0 +1,62 @@
+﻿@model IEnumerable<CareBite.Models.MenuItem>
+
+@{
+    ViewData["Title"] = "My Menu Items";
+}
+
+<div class="container mt-4">
+    <h2>My Menu Items</h2>
+
+    <p>
+        <a asp-action="Create" class="btn btn-primary">Create New Menu Item</a>
+    </p>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            You have not created any menu items yet.
+        </div>
+    }
+    else
+    {
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Description</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.ImagePath))
+                            {
+                                <img src="@item.ImagePath" style="width:90px;height:70px;object-fit:cover;" />
+                            }
+                            else
+                            {
+                                <span>No image</span>
+                            }
+                        </td>
+                        <td>@item.Name</td>
+                        <td>@item.Price.ToString("0.00") TL</td>
+                        <td>@item.Description</td>
+                        <td>@item.CreatedAt.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-info">Details</a>
+<a asp-controller="Customizations" asp-action="Manage" asp-route-menuItemId="@item.Id" class="btn btn-sm btn-success">Customize</a>
+<a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-warning">Edit</a>
+<a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-sm btn-danger">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
